@@ -80,13 +80,94 @@ function intersectRayReflector(ox, oy, dx, dy, reflector) {
   };
 }
 
-export function traceBeam(emitter, reflector, bounds) {
+function intersectRaySegment(ox, oy, dx, dy, x1, y1, x2, y2) {
+  const sx = x2 - x1;
+  const sy = y2 - y1;
+  const denom = dx * sy - dy * sx;
+  if (Math.abs(denom) < 1e-6) return null;
+
+  const qpx = x1 - ox;
+  const qpy = y1 - oy;
+  const t = (qpx * sy - qpy * sx) / denom;
+  const u = (qpx * dy - qpy * dx) / denom;
+
+  if (t > 4 && u >= 0 && u <= 1) {
+    return { x: ox + dx * t, y: oy + dy * t, dist: t };
+  }
+  return null;
+}
+
+function intersectRayCircle(ox, oy, dx, dy, cx, cy, r) {
+  const fx = ox - cx;
+  const fy = oy - cy;
+  const b = 2 * (fx * dx + fy * dy);
+  const c = fx * fx + fy * fy - r * r;
+  const disc = b * b - 4 * c;
+  if (disc < 0) return null;
+
+  const sqrtDisc = Math.sqrt(disc);
+  const t1 = (-b - sqrtDisc) / 2;
+  const t2 = (-b + sqrtDisc) / 2;
+  const t = t1 > 4 ? t1 : t2 > 4 ? t2 : -1;
+  if (t < 0) return null;
+
+  return { x: ox + dx * t, y: oy + dy * t, dist: t };
+}
+
+function findClosestObstruction(ox, oy, dx, dy, bounds, obstacles) {
+  let closest = intersectRayBounds(ox, oy, dx, dy, bounds);
+  closest.blockedBy = 'wall';
+
+  if (obstacles?.barriers && obstacles?.activePhase) {
+    for (const b of obstacles.barriers) {
+      if (b.phase !== obstacles.activePhase) continue;
+      const hit = intersectRaySegment(ox, oy, dx, dy, b.x1, b.y1, b.x2, b.y2);
+      if (hit && hit.dist < closest.dist) {
+        closest = { ...hit, blockedBy: 'barrier' };
+      }
+    }
+  }
+
+  if (obstacles?.fractures) {
+    for (const f of obstacles.fractures) {
+      const hit = intersectRayCircle(ox, oy, dx, dy, f.x, f.y, f.radius);
+      if (hit && hit.dist < closest.dist) {
+        closest = { ...hit, blockedBy: 'fracture' };
+      }
+    }
+  }
+
+  return closest;
+}
+
+export function traceBeam(emitter, reflector, bounds, obstacles = {}) {
   const segments = [];
   const hit = reflector
     ? intersectRayReflector(emitter.x, emitter.y, emitter.dirX, emitter.dirY, reflector)
     : null;
 
   if (hit) {
+    const hitDist = Math.hypot(hit.x - emitter.x, hit.y - emitter.y);
+    const preObs = findClosestObstruction(
+      emitter.x,
+      emitter.y,
+      emitter.dirX,
+      emitter.dirY,
+      bounds,
+      obstacles
+    );
+
+    if (preObs.dist < hitDist) {
+      segments.push({
+        x1: emitter.x,
+        y1: emitter.y,
+        x2: preObs.x,
+        y2: preObs.y,
+        isHit: preObs.blockedBy !== 'wall',
+      });
+      return segments;
+    }
+
     segments.push({
       x1: emitter.x,
       y1: emitter.y,
@@ -95,22 +176,29 @@ export function traceBeam(emitter, reflector, bounds) {
       isHit: true,
     });
 
-    const end = intersectRayBounds(hit.x, hit.y, hit.rx, hit.ry, bounds);
+    const end = findClosestObstruction(hit.x, hit.y, hit.rx, hit.ry, bounds, obstacles);
     segments.push({
       x1: hit.x,
       y1: hit.y,
       x2: end.x,
       y2: end.y,
-      isHit: false,
+      isHit: end.blockedBy !== 'wall',
     });
   } else {
-    const end = intersectRayBounds(emitter.x, emitter.y, emitter.dirX, emitter.dirY, bounds);
+    const end = findClosestObstruction(
+      emitter.x,
+      emitter.y,
+      emitter.dirX,
+      emitter.dirY,
+      bounds,
+      obstacles
+    );
     segments.push({
       x1: emitter.x,
       y1: emitter.y,
       x2: end.x,
       y2: end.y,
-      isHit: false,
+      isHit: end.blockedBy !== 'wall',
     });
   }
 

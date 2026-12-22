@@ -200,12 +200,21 @@ function update(dt) {
   if (gameState.mode === GAME_STATES.PLAYING) {
     updateReflector(gameState.reflector, gameState.keys, dt);
     updateFrostValve(gameState.frostValve, gameState.keys, gameState.reflector, dt);
-    gameState.beamSegments = traceBeam(gameState.emitter, gameState.reflector, {
-      minX: 34,
-      maxX: GAME_CONFIG.width - 34,
-      minY: 34,
-      maxY: GAME_CONFIG.height - 34,
-    });
+    gameState.beamSegments = traceBeam(
+      gameState.emitter,
+      gameState.reflector,
+      {
+        minX: 34,
+        maxX: GAME_CONFIG.width - 34,
+        minY: 34,
+        maxY: GAME_CONFIG.height - 34,
+      },
+      {
+        barriers: gameState.barriers,
+        activePhase: gameState.barrierPhase,
+        fractures: gameState.fractures,
+      }
+    );
     updateReceivers(gameState.receivers, gameState.beamSegments, dt);
 
     const activeCount = gameState.receivers.filter((r) => r.isActivated).length;
@@ -386,12 +395,21 @@ function applyLevel(levelNumber) {
     gameState.barriers = levelData.barriers;
   }
   gameState.objective = levelData.objective;
-  gameState.beamSegments = traceBeam(gameState.emitter, gameState.reflector, {
-    minX: 34,
-    maxX: GAME_CONFIG.width - 34,
-    minY: 34,
-    maxY: GAME_CONFIG.height - 34,
-  });
+  gameState.beamSegments = traceBeam(
+    gameState.emitter,
+    gameState.reflector,
+    {
+      minX: 34,
+      maxX: GAME_CONFIG.width - 34,
+      minY: 34,
+      maxY: GAME_CONFIG.height - 34,
+    },
+    {
+      barriers: gameState.barriers,
+      activePhase: gameState.barrierPhase,
+      fractures: gameState.fractures,
+    }
+  );
 }
 
 function init() {
