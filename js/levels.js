@@ -19,17 +19,22 @@ export const LEVELS = [
   },
   {
     id: 2,
-    name: 'Cryo Chamber 02',
-    objective: 'Activate all solar receivers while avoiding frost fractures',
+    name: 'Fracture Vault',
+    objective: 'Fracture Vault: Charge both receivers & evade frost fractures',
     setup(width, height) {
       return {
         reflector: createReflector(width / 2, height / 2),
         emitter: createSolarEmitter(160, 34, 0.72, 0.52),
         receivers: [
-          createReceiver(width - 140, 150),
-          createReceiver(width - 160, height - 130),
+          createReceiver(width - 140, 145),
+          createReceiver(width - 150, height - 135),
         ],
         fractures: createFractures(width, height),
+        barriers: [
+          { x1: width * 0.66, y1: 68, x2: width * 0.66, y2: height * 0.44, phase: 'RED' },
+          { x1: width * 0.66, y1: height * 0.56, x2: width * 0.66, y2: height - 68, phase: 'AMBER' },
+          { x1: width * 0.74, y1: height * 0.25, x2: width * 0.74, y2: height * 0.75, phase: 'CYAN' },
+        ],
       };
     },
   },

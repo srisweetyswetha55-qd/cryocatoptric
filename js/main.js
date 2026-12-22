@@ -382,6 +382,9 @@ function applyLevel(levelNumber) {
   gameState.emitter = levelData.emitter;
   gameState.receivers = levelData.receivers;
   gameState.fractures = levelData.fractures;
+  if (levelData.barriers) {
+    gameState.barriers = levelData.barriers;
+  }
   gameState.objective = levelData.objective;
   gameState.beamSegments = traceBeam(gameState.emitter, gameState.reflector, {
     minX: 34,
