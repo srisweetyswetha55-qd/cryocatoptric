@@ -5,6 +5,7 @@ import { createFrostValve, initFrostValveInput, updateFrostValve, renderFrostVal
 import { createSolarEmitter, traceBeam, renderBeam } from './beam.js';
 import { createReceiver, updateReceivers, renderReceivers } from './receiver.js';
 import { createBarriers, getActiveBarrierPhase, renderBarriers, PHASE_STYLES } from './barrier.js';
+import { createFractures, updateFractures, renderFractures } from './fractures.js';
 import { updateTelemetry } from './telemetry.js';
 import { toggleSound, playClick, playStart } from './audio.js';
 import { GAME_STATES, STATE_LABELS } from './state.js';
@@ -50,6 +51,7 @@ const gameState = {
   totalEnergy: 0,
   barrierPhase: 'RED',
   barriers: [],
+  fractures: [],
   objective: 'Initialize cryo-optics simulation',
   transitionTimer: null,
   keys: new Set(),
@@ -163,6 +165,27 @@ function update(dt) {
       setGameState(GAME_STATES.VICTORY);
     }
 
+    const { hasWarning, hasCollision } = updateFractures(
+      gameState.fractures,
+      gameState.reflector,
+      {
+        minX: 34,
+        maxX: GAME_CONFIG.width - 34,
+        minY: 34,
+        maxY: GAME_CONFIG.height - 34,
+      },
+      dt
+    );
+    if (hasCollision) {
+      setGameState(GAME_STATES.GAME_OVER);
+      return;
+    }
+    if (hudHintEl) {
+      hudHintEl.textContent = hasWarning
+        ? 'WARNING // BRITTLE FROST FRACTURE PROXIMITY'
+        : STATE_LABELS[GAME_STATES.PLAYING];
+    }
+
     const { isThermalBreach, isPowerDepleted } = updateTelemetry(gameState, dt);
     gameState.barrierPhase = getActiveBarrierPhase(gameState.elapsedTime);
     if (isThermalBreach || isPowerDepleted) {
@@ -201,6 +224,9 @@ function render() {
   renderEnvironment(ctx, gameState.environment, gameState.elapsedTime);
   if (gameState.barriers.length > 0) {
     renderBarriers(ctx, gameState.barriers, gameState.barrierPhase, gameState.elapsedTime);
+  }
+  if (gameState.fractures.length > 0) {
+    renderFractures(ctx, gameState.fractures, gameState.elapsedTime);
   }
   if (gameState.receivers.length > 0) {
     renderReceivers(ctx, gameState.receivers, gameState.elapsedTime);
@@ -294,6 +320,7 @@ function init() {
   initMenu();
   gameState.environment = createEnvironment(GAME_CONFIG.width, GAME_CONFIG.height);
   gameState.barriers = createBarriers(GAME_CONFIG.width, GAME_CONFIG.height);
+  gameState.fractures = createFractures(GAME_CONFIG.width, GAME_CONFIG.height);
   gameState.reflector = createReflector(GAME_CONFIG.width / 2, GAME_CONFIG.height / 2);
   gameState.frostValve = createFrostValve();
   initFrostValveInput(gameState.frostValve);
