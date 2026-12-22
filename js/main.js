@@ -1,4 +1,5 @@
 import { GAME_CONFIG } from './config.js';
+import { createEnvironment, renderEnvironment } from './environment.js';
 
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
@@ -9,6 +10,7 @@ const gameState = {
   elapsedTime: 0,
   isRunning: false,
   keys: new Set(),
+  environment: null,
 };
 
 function initCanvas() {
@@ -52,15 +54,7 @@ function drawGrid() {
 }
 
 function render() {
-  ctx.fillStyle = GAME_CONFIG.backgroundColor;
-  ctx.fillRect(0, 0, GAME_CONFIG.width, GAME_CONFIG.height);
-
-  drawGrid();
-
-  ctx.fillStyle = '#38bdf8';
-  ctx.font = '600 20px system-ui, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('Cryocatoptric — Canvas Initialized', GAME_CONFIG.width / 2, GAME_CONFIG.height / 2);
+  renderEnvironment(ctx, gameState.environment, gameState.elapsedTime);
 }
 
 function gameLoop(timestamp) {
@@ -83,6 +77,7 @@ function gameLoop(timestamp) {
 function init() {
   initCanvas();
   initInput();
+  gameState.environment = createEnvironment(GAME_CONFIG.width, GAME_CONFIG.height);
   gameState.isRunning = true;
   gameState.lastTime = performance.now();
   requestAnimationFrame(gameLoop);
