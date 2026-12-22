@@ -4,6 +4,7 @@ import { createReflector, updateReflector, renderReflector } from './reflector.j
 import { createFrostValve, initFrostValveInput, updateFrostValve, renderFrostValve } from './frostValve.js';
 import { createSolarEmitter, traceBeam, renderBeam } from './beam.js';
 import { createReceiver, updateReceivers, renderReceivers } from './receiver.js';
+import { updateTelemetry } from './telemetry.js';
 import { toggleSound, playClick, playStart } from './audio.js';
 import { GAME_STATES, STATE_LABELS } from './state.js';
 
@@ -45,6 +46,7 @@ const gameState = {
   level: 1,
   power: 100,
   coreTemp: -196,
+  totalEnergy: 0,
   barrierPhase: 1,
   objective: 'Initialize cryo-optics simulation',
   transitionTimer: null,
@@ -158,10 +160,12 @@ function update(dt) {
       setGameState(GAME_STATES.VICTORY);
     }
 
-    // Dynamic simulation telemetry updates
-    gameState.coreTemp = -196 + Math.sin(gameState.elapsedTime * 1.4) * 2.5;
-    gameState.power = Math.max(15, 100 - (gameState.elapsedTime * 0.35) % 35);
-    gameState.barrierPhase = (Math.floor(gameState.elapsedTime / 6) % 3) + 1;
+    const { isThermalBreach, isPowerDepleted } = updateTelemetry(gameState, dt);
+    if (isThermalBreach || isPowerDepleted) {
+      setGameState(GAME_STATES.GAME_OVER);
+      return;
+    }
+
     gameState.objective = `Activate solar receivers (${activeCount}/${totalCount})`;
   } else if (gameState.mode === GAME_STATES.MENU) {
     gameState.objective = 'Initialize cryo-optics simulation';
