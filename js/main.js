@@ -1,5 +1,6 @@
 import { GAME_CONFIG } from './config.js';
 import { createEnvironment, renderEnvironment } from './environment.js';
+import { createReflector, updateReflector, renderReflector } from './reflector.js';
 import { toggleSound, playClick, playStart } from './audio.js';
 import { GAME_STATES, STATE_LABELS } from './state.js';
 
@@ -46,6 +47,7 @@ const gameState = {
   transitionTimer: null,
   keys: new Set(),
   environment: null,
+  reflector: null,
 };
 
 const stateOverlays = {
@@ -133,6 +135,7 @@ function update(dt) {
   gameState.elapsedTime += dt;
 
   if (gameState.mode === GAME_STATES.PLAYING) {
+    updateReflector(gameState.reflector, gameState.keys, dt);
     // Dynamic simulation telemetry updates
     gameState.coreTemp = -196 + Math.sin(gameState.elapsedTime * 1.4) * 2.5;
     gameState.power = Math.max(15, 100 - (gameState.elapsedTime * 0.35) % 35);
@@ -166,6 +169,9 @@ function drawGrid() {
 
 function render() {
   renderEnvironment(ctx, gameState.environment, gameState.elapsedTime);
+  if (gameState.reflector) {
+    renderReflector(ctx, gameState.reflector, gameState.elapsedTime);
+  }
 }
 
 function gameLoop(timestamp) {
@@ -245,6 +251,7 @@ function init() {
   initInput();
   initMenu();
   gameState.environment = createEnvironment(GAME_CONFIG.width, GAME_CONFIG.height);
+  gameState.reflector = createReflector(GAME_CONFIG.width / 2, GAME_CONFIG.height / 2);
   setGameState(GAME_STATES.MENU);
   gameState.isRunning = true;
   gameState.lastTime = performance.now();
