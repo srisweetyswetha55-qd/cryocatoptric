@@ -8,7 +8,7 @@ import { createBarriers, getActiveBarrierPhase, renderBarriers, PHASE_STYLES } f
 import { createFractures, updateFractures, renderFractures } from './fractures.js';
 import { loadLevel, LEVELS } from './levels.js';
 import { updateTelemetry } from './telemetry.js';
-import { toggleSound, playClick, playStart } from './audio.js';
+import { toggleSound, playClick, playStart, playReflectorHum, playWarning, playVictory } from './audio.js';
 import { GAME_STATES, STATE_LABELS } from './state.js';
 
 const canvas = document.getElementById('gameCanvas');
@@ -199,6 +199,9 @@ function update(dt) {
 
   if (gameState.mode === GAME_STATES.PLAYING) {
     updateReflector(gameState.reflector, gameState.keys, dt);
+    if (Math.abs(gameState.reflector.angularVelocity) > 0.25) {
+      playReflectorHum();
+    }
     updateFrostValve(gameState.frostValve, gameState.keys, gameState.reflector, dt);
     gameState.beamSegments = traceBeam(
       gameState.emitter,
@@ -224,6 +227,7 @@ function update(dt) {
         applyLevel(gameState.level + 1);
         setGameState(GAME_STATES.LEVEL_TRANSITION);
       } else {
+        playVictory();
         setGameState(GAME_STATES.VICTORY);
       }
       return;
@@ -243,6 +247,9 @@ function update(dt) {
     if (hasCollision) {
       setGameState(GAME_STATES.GAME_OVER);
       return;
+    }
+    if (hasWarning) {
+      playWarning();
     }
     if (hudHintEl) {
       hudHintEl.textContent = hasWarning

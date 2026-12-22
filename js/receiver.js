@@ -1,3 +1,5 @@
+import { playReceiverActivated } from './audio.js';
+
 export function createReceiver(x, y, radius = 22) {
   return {
     x,
@@ -40,8 +42,9 @@ export function updateReceivers(receivers, beamSegments, dt) {
 
     if (hit) {
       receiver.energy = Math.min(receiver.maxEnergy, receiver.energy + receiver.chargeRate * dt);
-      if (receiver.energy >= receiver.maxEnergy) {
+      if (receiver.energy >= receiver.maxEnergy && !receiver.isActivated) {
         receiver.isActivated = true;
+        playReceiverActivated();
       }
     } else if (!receiver.isActivated) {
       receiver.energy = Math.max(0, receiver.energy - receiver.decayRate * dt);

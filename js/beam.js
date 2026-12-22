@@ -219,6 +219,7 @@ export function renderBeam(ctx, emitter, segments, time) {
   ctx.restore();
 
   // Draw beam segments
+  const shimmer = 1 + 0.2 * Math.sin(time * 8);
   for (const seg of segments) {
     // Outer solar glow
     ctx.save();
@@ -226,7 +227,7 @@ export function renderBeam(ctx, emitter, segments, time) {
     ctx.moveTo(seg.x1, seg.y1);
     ctx.lineTo(seg.x2, seg.y2);
     ctx.strokeStyle = 'rgba(245, 158, 11, 0.35)';
-    ctx.lineWidth = 10;
+    ctx.lineWidth = 10 * shimmer;
     ctx.lineCap = 'round';
     ctx.stroke();
 
