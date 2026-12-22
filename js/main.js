@@ -6,6 +6,7 @@ import { createSolarEmitter, traceBeam, renderBeam } from './beam.js';
 import { createReceiver, updateReceivers, renderReceivers } from './receiver.js';
 import { createBarriers, getActiveBarrierPhase, renderBarriers, PHASE_STYLES } from './barrier.js';
 import { createFractures, updateFractures, renderFractures } from './fractures.js';
+import { loadLevel, LEVELS } from './levels.js';
 import { updateTelemetry } from './telemetry.js';
 import { toggleSound, playClick, playStart } from './audio.js';
 import { GAME_STATES, STATE_LABELS } from './state.js';
@@ -210,7 +211,13 @@ function update(dt) {
     const activeCount = gameState.receivers.filter((r) => r.isActivated).length;
     const totalCount = gameState.receivers.length;
     if (totalCount > 0 && activeCount === totalCount) {
-      setGameState(GAME_STATES.VICTORY);
+      if (gameState.level < LEVELS.length) {
+        applyLevel(gameState.level + 1);
+        setGameState(GAME_STATES.LEVEL_TRANSITION);
+      } else {
+        setGameState(GAME_STATES.VICTORY);
+      }
+      return;
     }
 
     const { hasWarning, hasCollision } = updateFractures(
@@ -241,7 +248,10 @@ function update(dt) {
       return;
     }
 
-    gameState.objective = `Activate solar receivers (${activeCount}/${totalCount})`;
+    gameState.objective =
+      gameState.level === 1
+        ? `Tutorial Vault: Aim at receiver (${activeCount}/${totalCount})`
+        : `Activate solar receivers (${activeCount}/${totalCount})`;
   } else if (gameState.mode === GAME_STATES.MENU) {
     gameState.objective = 'Initialize cryo-optics simulation';
   }
@@ -310,7 +320,7 @@ function gameLoop(timestamp) {
 function initMenu() {
   startGameBtn?.addEventListener('click', () => {
     playStart();
-    gameState.level = 1;
+    applyLevel(1);
     setGameState(GAME_STATES.PLAYING);
   });
 
@@ -339,18 +349,19 @@ function initMenu() {
 
   restartFromPauseBtn?.addEventListener('click', () => {
     playStart();
-    gameState.level = 1;
+    applyLevel(gameState.level);
     setGameState(GAME_STATES.PLAYING);
   });
 
   retryGameBtn?.addEventListener('click', () => {
     playStart();
+    applyLevel(gameState.level);
     setGameState(GAME_STATES.PLAYING);
   });
 
   playAgainBtn?.addEventListener('click', () => {
     playStart();
-    gameState.level = 1;
+    applyLevel(1);
     setGameState(GAME_STATES.PLAYING);
   });
 
@@ -362,27 +373,33 @@ function initMenu() {
   });
 }
 
-function init() {
-  initCanvas();
-  initInput();
-  initMenu();
-  gameState.environment = createEnvironment(GAME_CONFIG.width, GAME_CONFIG.height);
-  gameState.barriers = createBarriers(GAME_CONFIG.width, GAME_CONFIG.height);
-  gameState.fractures = createFractures(GAME_CONFIG.width, GAME_CONFIG.height);
-  gameState.reflector = createReflector(GAME_CONFIG.width / 2, GAME_CONFIG.height / 2);
-  gameState.frostValve = createFrostValve();
-  initFrostValveInput(gameState.frostValve);
-  gameState.emitter = createSolarEmitter(160, 34, 0.72, 0.52);
-  gameState.receivers = [
-    createReceiver(GAME_CONFIG.width - 140, 150),
-    createReceiver(GAME_CONFIG.width - 160, GAME_CONFIG.height - 130),
-  ];
+function applyLevel(levelNumber) {
+  const levelData = loadLevel(levelNumber, GAME_CONFIG.width, GAME_CONFIG.height);
+  gameState.level = levelData.id;
+  gameState.power = 100;
+  gameState.coreTemp = -196;
+  gameState.reflector = levelData.reflector;
+  gameState.emitter = levelData.emitter;
+  gameState.receivers = levelData.receivers;
+  gameState.fractures = levelData.fractures;
+  gameState.objective = levelData.objective;
   gameState.beamSegments = traceBeam(gameState.emitter, gameState.reflector, {
     minX: 34,
     maxX: GAME_CONFIG.width - 34,
     minY: 34,
     maxY: GAME_CONFIG.height - 34,
   });
+}
+
+function init() {
+  initCanvas();
+  initInput();
+  initMenu();
+  gameState.environment = createEnvironment(GAME_CONFIG.width, GAME_CONFIG.height);
+  gameState.barriers = createBarriers(GAME_CONFIG.width, GAME_CONFIG.height);
+  gameState.frostValve = createFrostValve();
+  initFrostValveInput(gameState.frostValve);
+  applyLevel(1);
   setGameState(GAME_STATES.MENU);
   gameState.isRunning = true;
   gameState.lastTime = performance.now();
