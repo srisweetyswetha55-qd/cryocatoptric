@@ -1,6 +1,7 @@
 import { GAME_CONFIG } from './config.js';
 import { createEnvironment, renderEnvironment } from './environment.js';
 import { createReflector, updateReflector, renderReflector } from './reflector.js';
+import { createFrostValve, initFrostValveInput, updateFrostValve, renderFrostValve } from './frostValve.js';
 import { createSolarEmitter, traceBeam, renderBeam } from './beam.js';
 import { createReceiver, updateReceivers, renderReceivers } from './receiver.js';
 import { toggleSound, playClick, playStart } from './audio.js';
@@ -50,6 +51,7 @@ const gameState = {
   keys: new Set(),
   environment: null,
   reflector: null,
+  frostValve: null,
   emitter: null,
   beamSegments: [],
   receivers: [],
@@ -141,6 +143,7 @@ function update(dt) {
 
   if (gameState.mode === GAME_STATES.PLAYING) {
     updateReflector(gameState.reflector, gameState.keys, dt);
+    updateFrostValve(gameState.frostValve, gameState.keys, gameState.reflector, dt);
     gameState.beamSegments = traceBeam(gameState.emitter, gameState.reflector, {
       minX: 34,
       maxX: GAME_CONFIG.width - 34,
@@ -196,6 +199,9 @@ function render() {
   }
   if (gameState.reflector) {
     renderReflector(ctx, gameState.reflector, gameState.elapsedTime);
+  }
+  if (gameState.frostValve) {
+    renderFrostValve(ctx, gameState.frostValve, 86, GAME_CONFIG.height - 86, gameState.elapsedTime);
   }
 }
 
@@ -277,6 +283,8 @@ function init() {
   initMenu();
   gameState.environment = createEnvironment(GAME_CONFIG.width, GAME_CONFIG.height);
   gameState.reflector = createReflector(GAME_CONFIG.width / 2, GAME_CONFIG.height / 2);
+  gameState.frostValve = createFrostValve();
+  initFrostValveInput(gameState.frostValve);
   gameState.emitter = createSolarEmitter(160, 34, 0.72, 0.52);
   gameState.receivers = [
     createReceiver(GAME_CONFIG.width - 140, 150),
