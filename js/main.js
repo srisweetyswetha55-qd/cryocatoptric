@@ -101,7 +101,7 @@ function setGameState(nextState) {
 }
 
 function initCanvas() {
-  const dpr = window.devicePixelRatio || 1;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
   canvas.width = GAME_CONFIG.width * dpr;
   canvas.height = GAME_CONFIG.height * dpr;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -172,9 +172,37 @@ function initInput() {
     },
     { passive: false }
   );
+
+  canvas.addEventListener(
+    'touchstart',
+    (e) => {
+      if (gameState.mode !== GAME_STATES.PLAYING || !gameState.reflector || !e.touches[0]) return;
+      e.preventDefault();
+      const { x, y } = getCanvasCoords(e.touches[0]);
+      aimReflectorAt(gameState.reflector, x, y);
+    },
+    { passive: false }
+  );
+
+  canvas.addEventListener(
+    'touchmove',
+    (e) => {
+      if (gameState.mode !== GAME_STATES.PLAYING || !gameState.reflector || !e.touches[0]) return;
+      e.preventDefault();
+      const { x, y } = getCanvasCoords(e.touches[0]);
+      aimReflectorAt(gameState.reflector, x, y);
+    },
+    { passive: false }
+  );
 }
 
-function updateHud() {
+let hudTimer = 0;
+
+function updateHud(dt = 0) {
+  hudTimer += dt;
+  if (dt > 0 && hudTimer < 0.1) return;
+  hudTimer = 0;
+
   if (levelValueEl) {
     levelValueEl.textContent = String(gameState.level).padStart(2, '0');
   }
@@ -272,7 +300,7 @@ function update(dt) {
     gameState.objective = 'Initialize cryo-optics simulation';
   }
 
-  updateHud();
+  updateHud(dt);
 }
 
 function drawGrid() {
