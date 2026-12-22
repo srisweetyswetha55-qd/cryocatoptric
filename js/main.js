@@ -6,6 +6,11 @@ import { GAME_STATES, STATE_LABELS } from './state.js';
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 const fpsValueEl = document.getElementById('fpsValue');
+const levelValueEl = document.getElementById('levelValue');
+const powerValueEl = document.getElementById('powerValue');
+const coreTempValueEl = document.getElementById('coreTempValue');
+const barrierPhaseValueEl = document.getElementById('barrierPhaseValue');
+const objectiveValueEl = document.getElementById('objectiveValue');
 const hudHintEl = document.getElementById('hudHint');
 
 const mainMenuEl = document.getElementById('mainMenu');
@@ -34,6 +39,10 @@ const gameState = {
   isRunning: false,
   mode: GAME_STATES.MENU,
   level: 1,
+  power: 100,
+  coreTemp: -196,
+  barrierPhase: 1,
+  objective: 'Initialize cryo-optics simulation',
   transitionTimer: null,
   keys: new Set(),
   environment: null,
@@ -101,9 +110,39 @@ function initInput() {
   });
 }
 
+function updateHud() {
+  if (levelValueEl) {
+    levelValueEl.textContent = String(gameState.level).padStart(2, '0');
+  }
+  if (powerValueEl) {
+    powerValueEl.textContent = `${Math.max(0, Math.round(gameState.power))}%`;
+  }
+  if (coreTempValueEl) {
+    coreTempValueEl.textContent = `${Math.round(gameState.coreTemp)}°C`;
+  }
+  if (barrierPhaseValueEl) {
+    barrierPhaseValueEl.textContent = `PHASE ${gameState.barrierPhase}`;
+  }
+  if (objectiveValueEl) {
+    objectiveValueEl.textContent = `OBJ: ${gameState.objective}`;
+  }
+}
+
 function update(dt) {
   if (gameState.mode === GAME_STATES.PAUSED) return;
   gameState.elapsedTime += dt;
+
+  if (gameState.mode === GAME_STATES.PLAYING) {
+    // Dynamic simulation telemetry updates
+    gameState.coreTemp = -196 + Math.sin(gameState.elapsedTime * 1.4) * 2.5;
+    gameState.power = Math.max(15, 100 - (gameState.elapsedTime * 0.35) % 35);
+    gameState.barrierPhase = (Math.floor(gameState.elapsedTime / 6) % 3) + 1;
+    gameState.objective = `Align Sector ${String(gameState.level).padStart(2, '0')} cryo-mirrors`;
+  } else if (gameState.mode === GAME_STATES.MENU) {
+    gameState.objective = 'Initialize cryo-optics simulation';
+  }
+
+  updateHud();
 }
 
 function drawGrid() {
