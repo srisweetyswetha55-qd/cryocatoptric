@@ -1,6 +1,6 @@
 import { GAME_CONFIG } from './config.js';
 import { createEnvironment, renderEnvironment } from './environment.js';
-import { createReflector, updateReflector, renderReflector } from './reflector.js';
+import { createReflector, updateReflector, renderReflector, adjustAperture, aimReflectorAt } from './reflector.js';
 import { createFrostValve, initFrostValveInput, updateFrostValve, renderFrostValve } from './frostValve.js';
 import { createSolarEmitter, traceBeam, renderBeam } from './beam.js';
 import { createReceiver, updateReceivers, renderReceivers } from './receiver.js';
@@ -106,7 +106,19 @@ function initCanvas() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 
+function getCanvasCoords(e) {
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = GAME_CONFIG.width / rect.width;
+  const scaleY = GAME_CONFIG.height / rect.height;
+  return {
+    x: (e.clientX - rect.left) * scaleX,
+    y: (e.clientY - rect.top) * scaleY,
+  };
+}
+
 function initInput() {
+  let isMouseAiming = false;
+
   window.addEventListener('keydown', (e) => {
     gameState.keys.add(e.code);
     if (e.code === 'Escape' || e.code === 'KeyP') {
@@ -117,12 +129,48 @@ function initInput() {
         playClick();
         setGameState(GAME_STATES.PLAYING);
       }
+    } else if (e.code === 'Enter' || e.code === 'Space') {
+      if (gameState.mode === GAME_STATES.MENU) {
+        playStart();
+        gameState.level = 1;
+        setGameState(GAME_STATES.PLAYING);
+      } else if (gameState.mode === GAME_STATES.GAME_OVER || gameState.mode === GAME_STATES.VICTORY) {
+        playStart();
+        setGameState(GAME_STATES.PLAYING);
+      }
     }
   });
 
   window.addEventListener('keyup', (e) => {
     gameState.keys.delete(e.code);
   });
+
+  canvas.addEventListener('mousedown', (e) => {
+    if (gameState.mode !== GAME_STATES.PLAYING || !gameState.reflector) return;
+    isMouseAiming = true;
+    const { x, y } = getCanvasCoords(e);
+    aimReflectorAt(gameState.reflector, x, y);
+  });
+
+  window.addEventListener('mousemove', (e) => {
+    if (!isMouseAiming || gameState.mode !== GAME_STATES.PLAYING || !gameState.reflector) return;
+    const { x, y } = getCanvasCoords(e);
+    aimReflectorAt(gameState.reflector, x, y);
+  });
+
+  window.addEventListener('mouseup', () => {
+    isMouseAiming = false;
+  });
+
+  canvas.addEventListener(
+    'wheel',
+    (e) => {
+      if (gameState.mode !== GAME_STATES.PLAYING || !gameState.reflector) return;
+      e.preventDefault();
+      adjustAperture(gameState.reflector, e.deltaY < 0 ? 3 : -3);
+    },
+    { passive: false }
+  );
 }
 
 function updateHud() {

@@ -8,7 +8,21 @@ export function createReflector(x, y) {
     fineMultiplier: 0.35,
     smoothing: 14,
     radius: 36,
+    minRadius: 22,
+    maxRadius: 54,
   };
+}
+
+export function adjustAperture(reflector, delta) {
+  reflector.radius = Math.max(
+    reflector.minRadius,
+    Math.min(reflector.maxRadius, reflector.radius + delta)
+  );
+}
+
+export function aimReflectorAt(reflector, targetX, targetY) {
+  reflector.angle = Math.atan2(targetY - reflector.y, targetX - reflector.x);
+  reflector.angularVelocity = 0;
 }
 
 export function updateReflector(reflector, keys, dt) {
@@ -24,6 +38,14 @@ export function updateReflector(reflector, keys, dt) {
   const blend = 1 - Math.exp(-reflector.smoothing * dt);
   reflector.angularVelocity += (targetVelocity - reflector.angularVelocity) * blend;
   reflector.angle += reflector.angularVelocity * dt;
+
+  // Aperture adjustment via W/S or Up/Down
+  let apertureDir = 0;
+  if (keys.has('ArrowUp') || keys.has('KeyW')) apertureDir += 1;
+  if (keys.has('ArrowDown') || keys.has('KeyS')) apertureDir -= 1;
+  if (apertureDir !== 0) {
+    adjustAperture(reflector, apertureDir * 28 * dt);
+  }
 }
 
 export function renderReflector(ctx, reflector, time) {
