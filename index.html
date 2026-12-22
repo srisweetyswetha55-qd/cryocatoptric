@@ -7,9 +7,34 @@
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
-  <main class="game-container">
-    <canvas id="gameCanvas" aria-label="Cryocatoptric Game Canvas"></canvas>
-  </main>
+  <div class="cryo-shell">
+    <header class="hud-bar hud-top">
+      <div class="brand">
+        <span class="status-dot" aria-hidden="true"></span>
+        <h1 class="brand-title">CRYOCATOPTRIC</h1>
+      </div>
+      <div class="hud-metrics">
+        <span class="hud-pill">CORE: <strong>-196°C</strong></span>
+        <span class="hud-pill">FPS: <strong id="fpsValue">60</strong></span>
+      </div>
+    </header>
+
+    <main class="game-stage">
+      <div class="canvas-frame">
+        <span class="corner corner-tl" aria-hidden="true"></span>
+        <span class="corner corner-tr" aria-hidden="true"></span>
+        <span class="corner corner-bl" aria-hidden="true"></span>
+        <span class="corner corner-br" aria-hidden="true"></span>
+        <canvas id="gameCanvas" aria-label="Cryocatoptric Game Canvas"></canvas>
+      </div>
+    </main>
+
+    <footer class="hud-bar hud-bottom">
+      <span class="hud-hint">SYSTEM READY // AWAITING INPUT</span>
+      <span class="hud-version">PHASE 02 // CRYO-UI</span>
+    </footer>
+  </div>
+
   <script type="module" src="js/main.js"></script>
 </body>
 </html>

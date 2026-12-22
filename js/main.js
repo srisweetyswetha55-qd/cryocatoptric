@@ -2,6 +2,7 @@ import { GAME_CONFIG } from './config.js';
 
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
+const fpsValueEl = document.getElementById('fpsValue');
 
 const gameState = {
   lastTime: 0,
@@ -14,8 +15,6 @@ function initCanvas() {
   const dpr = window.devicePixelRatio || 1;
   canvas.width = GAME_CONFIG.width * dpr;
   canvas.height = GAME_CONFIG.height * dpr;
-  canvas.style.width = `${GAME_CONFIG.width}px`;
-  canvas.style.height = `${GAME_CONFIG.height}px`;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 
@@ -70,6 +69,10 @@ function gameLoop(timestamp) {
   const rawDt = (timestamp - gameState.lastTime) / 1000;
   const dt = Math.min(rawDt, GAME_CONFIG.maxDeltaTime);
   gameState.lastTime = timestamp;
+
+  if (rawDt > 0 && fpsValueEl) {
+    fpsValueEl.textContent = Math.round(1 / rawDt);
+  }
 
   update(dt);
   render();
