@@ -80,9 +80,9 @@ export function renderFractures(ctx, fractures, time) {
     ctx.lineTo(-f.radius * 0.85, -f.radius * 0.35);
     ctx.closePath();
 
-    ctx.fillStyle = f.isWarning ? 'rgba(239, 68, 68, 0.35)' : 'rgba(186, 230, 253, 0.28)';
+    ctx.fillStyle = f.isWarning ? 'rgba(239, 68, 68, 0.35)' : 'rgba(196, 181, 253, 0.28)';
     ctx.fill();
-    ctx.strokeStyle = f.isWarning ? '#ef4444' : '#e0f2fe';
+    ctx.strokeStyle = f.isWarning ? '#ef4444' : '#f472b6';
     ctx.lineWidth = 1.6;
     ctx.stroke();
 

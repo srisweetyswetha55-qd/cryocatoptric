@@ -10,8 +10,8 @@ export const PHASE_STYLES = {
     glow: 'rgba(245, 158, 11, 0.35)',
   },
   CYAN: {
-    color: '#38bdf8',
-    glow: 'rgba(56, 189, 248, 0.35)',
+    color: '#ec4899',
+    glow: 'rgba(236, 72, 153, 0.38)',
   },
 };
 
@@ -59,7 +59,7 @@ export function renderBarriers(ctx, barriers, activePhase, time) {
       ctx.beginPath();
       ctx.moveTo(b.x1, b.y1);
       ctx.lineTo(b.x2, b.y2);
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+      ctx.strokeStyle = 'rgba(196, 181, 253, 0.25)';
       ctx.lineWidth = 1.5;
       ctx.stroke();
       ctx.setLineDash([]);
@@ -72,7 +72,7 @@ export function renderBarriers(ctx, barriers, activePhase, time) {
     ]) {
       ctx.beginPath();
       ctx.arc(nx, ny, 5, 0, Math.PI * 2);
-      ctx.fillStyle = isActive ? style.color : '#334155';
+      ctx.fillStyle = isActive ? style.color : '#4c1d95';
       ctx.fill();
     }
 

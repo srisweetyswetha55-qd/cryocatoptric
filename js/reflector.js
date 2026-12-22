@@ -58,9 +58,9 @@ export function renderReflector(ctx, reflector, time) {
   // Outer gimbal base ring
   ctx.beginPath();
   ctx.arc(0, 0, radius + 8, 0, Math.PI * 2);
-  ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+  ctx.fillStyle = 'rgba(26, 12, 40, 0.88)';
   ctx.fill();
-  ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+  ctx.strokeStyle = 'rgba(236, 72, 153, 0.45)';
   ctx.lineWidth = 1.5;
   ctx.stroke();
 
@@ -71,7 +71,7 @@ export function renderReflector(ctx, reflector, time) {
   ctx.beginPath();
   ctx.moveTo(10, 0);
   ctx.lineTo(radius + 26, 0);
-  ctx.strokeStyle = `rgba(125, 211, 252, ${0.35 * pulse})`;
+  ctx.strokeStyle = `rgba(245, 158, 11, ${0.45 * pulse})`;
   ctx.setLineDash([4, 4]);
   ctx.lineWidth = 1.5;
   ctx.stroke();
@@ -81,7 +81,7 @@ export function renderReflector(ctx, reflector, time) {
   ctx.beginPath();
   ctx.moveTo(-12, -radius);
   ctx.quadraticCurveTo(-radius * 0.95, 0, -12, radius);
-  ctx.strokeStyle = '#334155';
+  ctx.strokeStyle = '#4c1d95';
   ctx.lineWidth = 8;
   ctx.lineCap = 'round';
   ctx.stroke();
@@ -90,16 +90,16 @@ export function renderReflector(ctx, reflector, time) {
   ctx.beginPath();
   ctx.moveTo(-10, -radius + 2);
   ctx.quadraticCurveTo(-radius * 0.82, 0, -10, radius - 2);
-  ctx.strokeStyle = '#7dd3fc';
+  ctx.strokeStyle = '#c4b5fd';
   ctx.lineWidth = 3;
   ctx.stroke();
 
   // Focal point emitter
   ctx.beginPath();
   ctx.arc(6, 0, 5, 0, Math.PI * 2);
-  ctx.fillStyle = `rgba(56, 189, 248, ${0.85 * pulse})`;
+  ctx.fillStyle = `rgba(236, 72, 153, ${0.9 * pulse})`;
   ctx.fill();
-  ctx.strokeStyle = '#e0f2fe';
+  ctx.strokeStyle = '#fef08a';
   ctx.lineWidth = 1.2;
   ctx.stroke();
 

@@ -57,16 +57,16 @@ export function renderFrostValve(ctx, valve, x, y, time) {
   // Valve housing
   ctx.beginPath();
   ctx.arc(0, 0, radius, 0, Math.PI * 2);
-  ctx.fillStyle = 'rgba(10, 18, 34, 0.85)';
+  ctx.fillStyle = 'rgba(26, 12, 40, 0.88)';
   ctx.fill();
-  ctx.strokeStyle = valve.isVenting ? 'rgba(125, 211, 252, 0.85)' : 'rgba(56, 189, 248, 0.3)';
+  ctx.strokeStyle = valve.isVenting ? 'rgba(236, 72, 153, 0.9)' : 'rgba(196, 181, 253, 0.35)';
   ctx.lineWidth = 1.5;
   ctx.stroke();
 
   // Tilt arc indicator
   ctx.beginPath();
   ctx.arc(0, 0, radius - 6, Math.PI * 0.85, Math.PI * 0.15, false);
-  ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+  ctx.strokeStyle = 'rgba(196, 181, 253, 0.25)';
   ctx.lineWidth = 3;
   ctx.stroke();
 
@@ -75,7 +75,7 @@ export function renderFrostValve(ctx, valve, x, y, time) {
   ctx.beginPath();
   ctx.moveTo(0, 0);
   ctx.lineTo(Math.cos(needleAngle) * (radius - 7), Math.sin(needleAngle) * (radius - 7));
-  ctx.strokeStyle = valve.isVenting ? `rgba(186, 230, 253, ${pulse})` : '#38bdf8';
+  ctx.strokeStyle = valve.isVenting ? `rgba(245, 158, 11, ${pulse})` : '#ec4899';
   ctx.lineWidth = 2.5;
   ctx.lineCap = 'round';
   ctx.stroke();
@@ -83,11 +83,11 @@ export function renderFrostValve(ctx, valve, x, y, time) {
   // Center cap
   ctx.beginPath();
   ctx.arc(0, 0, 4, 0, Math.PI * 2);
-  ctx.fillStyle = '#e0f2fe';
+  ctx.fillStyle = '#f3e8ff';
   ctx.fill();
 
   // Label
-  ctx.fillStyle = '#94a3b8';
+  ctx.fillStyle = '#c4b5fd';
   ctx.font = '600 9px ui-monospace, monospace';
   ctx.textAlign = 'center';
   ctx.fillText('FROST VALVE', 0, radius + 14);

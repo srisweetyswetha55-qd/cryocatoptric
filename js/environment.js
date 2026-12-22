@@ -28,14 +28,14 @@ export function createEnvironment(width, height) {
 
 function drawIcyFloor(ctx, width, height) {
   const floorGrad = ctx.createLinearGradient(0, 0, 0, height);
-  floorGrad.addColorStop(0, '#071122');
-  floorGrad.addColorStop(0.5, '#0b182e');
-  floorGrad.addColorStop(1, '#060e1c');
+  floorGrad.addColorStop(0, '#12081c');
+  floorGrad.addColorStop(0.5, '#1b0d2b');
+  floorGrad.addColorStop(1, '#0d0514');
   ctx.fillStyle = floorGrad;
   ctx.fillRect(0, 0, width, height);
 
   // Subtle cryo-tile grid
-  ctx.strokeStyle = 'rgba(125, 211, 252, 0.06)';
+  ctx.strokeStyle = 'rgba(196, 181, 253, 0.07)';
   ctx.lineWidth = 1;
   const tile = 48;
   for (let x = 0; x <= width; x += tile) {
@@ -53,7 +53,7 @@ function drawIcyFloor(ctx, width, height) {
 
   // Diagonal ice sheen streaks
   ctx.save();
-  ctx.fillStyle = 'rgba(186, 230, 253, 0.03)';
+  ctx.fillStyle = 'rgba(221, 214, 254, 0.035)';
   for (let i = -200; i < width; i += 240) {
     ctx.beginPath();
     ctx.moveTo(i, 0);
@@ -69,20 +69,20 @@ function drawIcyFloor(ctx, width, height) {
 function drawFrozenWalls(ctx, width, height) {
   const wall = 34;
 
-  // Outer dark cryo-steel frame
-  ctx.fillStyle = '#0a1324';
+  // Outer dark plum frame
+  ctx.fillStyle = '#140822';
   ctx.fillRect(0, 0, width, wall);
   ctx.fillRect(0, height - wall, width, wall);
   ctx.fillRect(0, 0, wall, height);
   ctx.fillRect(width - wall, 0, wall, height);
 
   // Frosted inner bevels
-  ctx.strokeStyle = 'rgba(125, 211, 252, 0.35)';
+  ctx.strokeStyle = 'rgba(196, 181, 253, 0.35)';
   ctx.lineWidth = 2;
   ctx.strokeRect(wall, wall, width - wall * 2, height - wall * 2);
 
   // Wall panel seams
-  ctx.strokeStyle = 'rgba(56, 189, 248, 0.14)';
+  ctx.strokeStyle = 'rgba(236, 72, 153, 0.16)';
   ctx.lineWidth = 1;
   for (let x = wall; x < width - wall; x += 96) {
     ctx.beginPath();
@@ -99,23 +99,23 @@ function drawLabStructures(ctx, labPods, time) {
 
   for (const pod of labPods) {
     // Structural housing
-    ctx.fillStyle = '#0f1c33';
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.3)';
+    ctx.fillStyle = '#211038';
+    ctx.strokeStyle = 'rgba(196, 181, 253, 0.32)';
     ctx.lineWidth = 1.5;
     ctx.fillRect(pod.x, pod.y, pod.w, pod.h);
     ctx.strokeRect(pod.x, pod.y, pod.w, pod.h);
 
-    // Glowing cryo-coolant core
+    // Glowing royal-purple / neon-magenta core
     const coreGrad = ctx.createLinearGradient(pod.x, pod.y, pod.x, pod.y + pod.h);
-    coreGrad.addColorStop(0, `rgba(56, 189, 248, ${0.25 * pulse})`);
-    coreGrad.addColorStop(0.5, `rgba(125, 211, 252, ${0.75 * pulse})`);
-    coreGrad.addColorStop(1, `rgba(14, 165, 233, ${0.25 * pulse})`);
+    coreGrad.addColorStop(0, `rgba(109, 40, 217, ${0.3 * pulse})`);
+    coreGrad.addColorStop(0.5, `rgba(236, 72, 153, ${0.75 * pulse})`);
+    coreGrad.addColorStop(1, `rgba(109, 40, 217, ${0.3 * pulse})`);
 
     ctx.fillStyle = coreGrad;
     ctx.fillRect(pod.x + 10, pod.y + 12, pod.w - 20, pod.h - 24);
 
     // Metallic cross-ribs
-    ctx.fillStyle = '#1e293b';
+    ctx.fillStyle = '#2e164d';
     ctx.fillRect(pod.x + 4, pod.y + pod.h * 0.32, pod.w - 8, 4);
     ctx.fillRect(pod.x + 4, pod.y + pod.h * 0.66, pod.w - 8, 4);
   }
@@ -138,9 +138,9 @@ function drawIceCrystal(ctx, crystal, time) {
   ctx.lineTo(-7, 16);
   ctx.lineTo(-12, -4);
   ctx.closePath();
-  ctx.fillStyle = `rgba(125, 211, 252, ${0.35 * shimmer})`;
+  ctx.fillStyle = `rgba(196, 181, 253, ${0.36 * shimmer})`;
   ctx.fill();
-  ctx.strokeStyle = `rgba(224, 242, 254, ${0.7 * shimmer})`;
+  ctx.strokeStyle = `rgba(243, 232, 255, ${0.72 * shimmer})`;
   ctx.lineWidth = 1.2;
   ctx.stroke();
 
@@ -150,7 +150,7 @@ function drawIceCrystal(ctx, crystal, time) {
   ctx.lineTo(3, 16);
   ctx.lineTo(-7, 16);
   ctx.closePath();
-  ctx.fillStyle = `rgba(186, 230, 253, ${0.22 * shimmer})`;
+  ctx.fillStyle = `rgba(244, 114, 182, ${0.22 * shimmer})`;
   ctx.fill();
 
   ctx.restore();
@@ -164,8 +164,8 @@ function drawAtmosphericLighting(ctx, env, time) {
     const cx = pod.x + pod.w / 2;
     const cy = pod.y + pod.h / 2;
     const glow = ctx.createRadialGradient(cx, cy, 8, cx, cy, 130);
-    glow.addColorStop(0, 'rgba(56, 189, 248, 0.18)');
-    glow.addColorStop(1, 'rgba(56, 189, 248, 0)');
+    glow.addColorStop(0, 'rgba(236, 72, 153, 0.18)');
+    glow.addColorStop(1, 'rgba(236, 72, 153, 0)');
     ctx.fillStyle = glow;
     ctx.fillRect(cx - 130, cy - 130, 260, 260);
   }
@@ -174,7 +174,7 @@ function drawAtmosphericLighting(ctx, env, time) {
   for (const p of particles) {
     const py = (p.y + time * p.speedY) % height;
     const px = (p.x + Math.sin(time * 0.8 + p.drift) * 14 + width) % width;
-    ctx.fillStyle = `rgba(186, 230, 253, ${p.alpha})`;
+    ctx.fillStyle = `rgba(221, 214, 254, ${p.alpha})`;
     ctx.beginPath();
     ctx.arc(px, py, p.radius, 0, Math.PI * 2);
     ctx.fill();

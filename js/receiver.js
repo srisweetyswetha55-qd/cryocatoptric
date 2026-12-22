@@ -75,13 +75,13 @@ export function renderReceivers(ctx, receivers, time) {
     // Receiver base housing
     ctx.beginPath();
     ctx.arc(0, 0, r.radius, 0, Math.PI * 2);
-    ctx.fillStyle = '#0f172a';
+    ctx.fillStyle = '#1a0c28';
     ctx.fill();
     ctx.strokeStyle = r.isActivated
-      ? '#34d399'
+      ? '#f59e0b'
       : r.isReceiving
-      ? '#facc15'
-      : 'rgba(148, 163, 184, 0.45)';
+      ? '#ec4899'
+      : 'rgba(196, 181, 253, 0.45)';
     ctx.lineWidth = 2;
     ctx.stroke();
 
@@ -99,14 +99,14 @@ export function renderReceivers(ctx, receivers, time) {
     ctx.beginPath();
     ctx.arc(0, 0, 7, 0, Math.PI * 2);
     ctx.fillStyle = r.isActivated
-      ? '#6ee7b7'
-      : r.isReceiving
       ? '#fef08a'
-      : 'rgba(100, 116, 139, 0.6)';
+      : r.isReceiving
+      ? '#f472b6'
+      : 'rgba(167, 139, 250, 0.5)';
     ctx.fill();
 
     // Status label
-    ctx.fillStyle = r.isActivated ? '#6ee7b7' : '#94a3b8';
+    ctx.fillStyle = r.isActivated ? '#fbbf24' : '#c4b5fd';
     ctx.font = '600 10px ui-monospace, monospace';
     ctx.textAlign = 'center';
     ctx.fillText(
