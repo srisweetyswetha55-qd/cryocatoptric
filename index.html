@@ -26,12 +26,36 @@
         <span class="corner corner-bl" aria-hidden="true"></span>
         <span class="corner corner-br" aria-hidden="true"></span>
         <canvas id="gameCanvas" aria-label="Cryocatoptric Game Canvas"></canvas>
+
+        <div id="mainMenu" class="menu-overlay" role="dialog" aria-label="Main Menu">
+          <div class="menu-panel">
+            <p class="menu-eyebrow">CRYOGENIC OPTICS LAB</p>
+            <h2 class="menu-title">CRYOCATOPTRIC</h2>
+            <div class="menu-actions">
+              <button id="startGameBtn" class="menu-btn menu-btn-primary" type="button">Start Game</button>
+              <button id="instructionsBtn" class="menu-btn" type="button">Instructions</button>
+              <button id="soundToggleBtn" class="menu-btn" type="button" aria-pressed="true">Sound: ON</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="instructionsModal" class="menu-overlay hidden" role="dialog" aria-label="Instructions">
+          <div class="menu-panel">
+            <h2 class="menu-title menu-title-sm">INSTRUCTIONS</h2>
+            <ul class="instructions-list">
+              <li>Use <strong>WASD</strong> or <strong>Arrow Keys</strong> to navigate the cryogenic lab.</li>
+              <li>Align optical mirrors to guide the cryo-beam through the chamber.</li>
+              <li>Avoid unstable thermal vents and frozen hazards.</li>
+            </ul>
+            <button id="closeInstructionsBtn" class="menu-btn menu-btn-primary" type="button">Back</button>
+          </div>
+        </div>
       </div>
     </main>
 
     <footer class="hud-bar hud-bottom">
-      <span class="hud-hint">SYSTEM READY // AWAITING INPUT</span>
-      <span class="hud-version">PHASE 02 // CRYO-UI</span>
+      <span id="hudHint" class="hud-hint">SYSTEM READY // MAIN MENU</span>
+      <span class="hud-version">PHASE 04 // CRYO-UI</span>
     </footer>
   </div>
 
