@@ -45,9 +45,51 @@
             <ul class="instructions-list">
               <li>Use <strong>WASD</strong> or <strong>Arrow Keys</strong> to navigate the cryogenic lab.</li>
               <li>Align optical mirrors to guide the cryo-beam through the chamber.</li>
-              <li>Avoid unstable thermal vents and frozen hazards.</li>
+              <li>Press <strong>ESC</strong> or <strong>P</strong> to pause the simulation.</li>
             </ul>
             <button id="closeInstructionsBtn" class="menu-btn menu-btn-primary" type="button">Back</button>
+          </div>
+        </div>
+
+        <div id="pauseMenu" class="menu-overlay hidden" role="dialog" aria-label="Paused">
+          <div class="menu-panel">
+            <p class="menu-eyebrow">SIMULATION HALTED</p>
+            <h2 class="menu-title menu-title-sm">PAUSED</h2>
+            <div class="menu-actions">
+              <button id="resumeGameBtn" class="menu-btn menu-btn-primary" type="button">Resume</button>
+              <button id="restartFromPauseBtn" class="menu-btn" type="button">Restart</button>
+              <button id="menuFromPauseBtn" class="menu-btn" type="button">Main Menu</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="levelTransitionOverlay" class="menu-overlay hidden" role="status" aria-label="Level Transition">
+          <div class="menu-panel">
+            <p class="menu-eyebrow">SECTOR COMPLETE</p>
+            <h2 id="transitionTitle" class="menu-title menu-title-sm">ENTERING SECTOR 02</h2>
+            <p class="transition-subtext">Recalibrating cryogenic optics...</p>
+          </div>
+        </div>
+
+        <div id="gameOverOverlay" class="menu-overlay hidden" role="dialog" aria-label="Game Over">
+          <div class="menu-panel">
+            <p class="menu-eyebrow">THERMAL BREACH</p>
+            <h2 class="menu-title menu-title-sm">GAME OVER</h2>
+            <div class="menu-actions">
+              <button id="retryGameBtn" class="menu-btn menu-btn-primary" type="button">Retry</button>
+              <button id="menuFromGameOverBtn" class="menu-btn" type="button">Main Menu</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="victoryOverlay" class="menu-overlay hidden" role="dialog" aria-label="Victory">
+          <div class="menu-panel">
+            <p class="menu-eyebrow">CRYO-CORE STABILIZED</p>
+            <h2 class="menu-title menu-title-sm">VICTORY</h2>
+            <div class="menu-actions">
+              <button id="playAgainBtn" class="menu-btn menu-btn-primary" type="button">Play Again</button>
+              <button id="menuFromVictoryBtn" class="menu-btn" type="button">Main Menu</button>
+            </div>
           </div>
         </div>
       </div>

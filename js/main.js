@@ -1,26 +1,79 @@
 import { GAME_CONFIG } from './config.js';
 import { createEnvironment, renderEnvironment } from './environment.js';
-import { isSoundEnabled, toggleSound, playClick, playStart } from './audio.js';
+import { toggleSound, playClick, playStart } from './audio.js';
+import { GAME_STATES, STATE_LABELS } from './state.js';
 
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 const fpsValueEl = document.getElementById('fpsValue');
 const hudHintEl = document.getElementById('hudHint');
+
 const mainMenuEl = document.getElementById('mainMenu');
 const instructionsModalEl = document.getElementById('instructionsModal');
+const pauseMenuEl = document.getElementById('pauseMenu');
+const levelTransitionOverlayEl = document.getElementById('levelTransitionOverlay');
+const transitionTitleEl = document.getElementById('transitionTitle');
+const gameOverOverlayEl = document.getElementById('gameOverOverlay');
+const victoryOverlayEl = document.getElementById('victoryOverlay');
+
 const startGameBtn = document.getElementById('startGameBtn');
 const instructionsBtn = document.getElementById('instructionsBtn');
 const closeInstructionsBtn = document.getElementById('closeInstructionsBtn');
 const soundToggleBtn = document.getElementById('soundToggleBtn');
+const resumeGameBtn = document.getElementById('resumeGameBtn');
+const restartFromPauseBtn = document.getElementById('restartFromPauseBtn');
+const menuFromPauseBtn = document.getElementById('menuFromPauseBtn');
+const retryGameBtn = document.getElementById('retryGameBtn');
+const menuFromGameOverBtn = document.getElementById('menuFromGameOverBtn');
+const playAgainBtn = document.getElementById('playAgainBtn');
+const menuFromVictoryBtn = document.getElementById('menuFromVictoryBtn');
 
 const gameState = {
   lastTime: 0,
   elapsedTime: 0,
   isRunning: false,
-  mode: 'menu',
+  mode: GAME_STATES.MENU,
+  level: 1,
+  transitionTimer: null,
   keys: new Set(),
   environment: null,
 };
+
+const stateOverlays = {
+  [GAME_STATES.MENU]: mainMenuEl,
+  [GAME_STATES.PAUSED]: pauseMenuEl,
+  [GAME_STATES.LEVEL_TRANSITION]: levelTransitionOverlayEl,
+  [GAME_STATES.GAME_OVER]: gameOverOverlayEl,
+  [GAME_STATES.VICTORY]: victoryOverlayEl,
+};
+
+function setGameState(nextState) {
+  if (gameState.transitionTimer) {
+    clearTimeout(gameState.transitionTimer);
+    gameState.transitionTimer = null;
+  }
+
+  gameState.mode = nextState;
+  instructionsModalEl?.classList.add('hidden');
+
+  Object.entries(stateOverlays).forEach(([state, el]) => {
+    if (!el) return;
+    el.classList.toggle('hidden', state !== nextState);
+  });
+
+  if (hudHintEl) {
+    hudHintEl.textContent = STATE_LABELS[nextState] || '';
+  }
+
+  if (nextState === GAME_STATES.LEVEL_TRANSITION) {
+    if (transitionTitleEl) {
+      transitionTitleEl.textContent = `ENTERING SECTOR 0${gameState.level}`;
+    }
+    gameState.transitionTimer = setTimeout(() => {
+      setGameState(GAME_STATES.PLAYING);
+    }, 1600);
+  }
+}
 
 function initCanvas() {
   const dpr = window.devicePixelRatio || 1;
@@ -32,6 +85,15 @@ function initCanvas() {
 function initInput() {
   window.addEventListener('keydown', (e) => {
     gameState.keys.add(e.code);
+    if (e.code === 'Escape' || e.code === 'KeyP') {
+      if (gameState.mode === GAME_STATES.PLAYING) {
+        playClick();
+        setGameState(GAME_STATES.PAUSED);
+      } else if (gameState.mode === GAME_STATES.PAUSED) {
+        playClick();
+        setGameState(GAME_STATES.PLAYING);
+      }
+    }
   });
 
   window.addEventListener('keyup', (e) => {
@@ -40,6 +102,7 @@ function initInput() {
 }
 
 function update(dt) {
+  if (gameState.mode === GAME_STATES.PAUSED) return;
   gameState.elapsedTime += dt;
 }
 
@@ -86,11 +149,8 @@ function gameLoop(timestamp) {
 function initMenu() {
   startGameBtn?.addEventListener('click', () => {
     playStart();
-    gameState.mode = 'playing';
-    mainMenuEl?.classList.add('hidden');
-    if (hudHintEl) {
-      hudHintEl.textContent = 'SYSTEM ACTIVE // SIMULATION RUNNING';
-    }
+    gameState.level = 1;
+    setGameState(GAME_STATES.PLAYING);
   });
 
   instructionsBtn?.addEventListener('click', () => {
@@ -110,6 +170,35 @@ function initMenu() {
     soundToggleBtn.textContent = enabled ? 'Sound: ON' : 'Sound: OFF';
     soundToggleBtn.setAttribute('aria-pressed', String(enabled));
   });
+
+  resumeGameBtn?.addEventListener('click', () => {
+    playClick();
+    setGameState(GAME_STATES.PLAYING);
+  });
+
+  restartFromPauseBtn?.addEventListener('click', () => {
+    playStart();
+    gameState.level = 1;
+    setGameState(GAME_STATES.PLAYING);
+  });
+
+  retryGameBtn?.addEventListener('click', () => {
+    playStart();
+    setGameState(GAME_STATES.PLAYING);
+  });
+
+  playAgainBtn?.addEventListener('click', () => {
+    playStart();
+    gameState.level = 1;
+    setGameState(GAME_STATES.PLAYING);
+  });
+
+  [menuFromPauseBtn, menuFromGameOverBtn, menuFromVictoryBtn].forEach((btn) => {
+    btn?.addEventListener('click', () => {
+      playClick();
+      setGameState(GAME_STATES.MENU);
+    });
+  });
 }
 
 function init() {
@@ -117,6 +206,7 @@ function init() {
   initInput();
   initMenu();
   gameState.environment = createEnvironment(GAME_CONFIG.width, GAME_CONFIG.height);
+  setGameState(GAME_STATES.MENU);
   gameState.isRunning = true;
   gameState.lastTime = performance.now();
   requestAnimationFrame(gameLoop);
