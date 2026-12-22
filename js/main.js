@@ -2,6 +2,7 @@ import { GAME_CONFIG } from './config.js';
 import { createEnvironment, renderEnvironment } from './environment.js';
 import { createReflector, updateReflector, renderReflector } from './reflector.js';
 import { createSolarEmitter, traceBeam, renderBeam } from './beam.js';
+import { createReceiver, updateReceivers, renderReceivers } from './receiver.js';
 import { toggleSound, playClick, playStart } from './audio.js';
 import { GAME_STATES, STATE_LABELS } from './state.js';
 
@@ -51,6 +52,7 @@ const gameState = {
   reflector: null,
   emitter: null,
   beamSegments: [],
+  receivers: [],
 };
 
 const stateOverlays = {
@@ -145,11 +147,19 @@ function update(dt) {
       minY: 34,
       maxY: GAME_CONFIG.height - 34,
     });
+    updateReceivers(gameState.receivers, gameState.beamSegments, dt);
+
+    const activeCount = gameState.receivers.filter((r) => r.isActivated).length;
+    const totalCount = gameState.receivers.length;
+    if (totalCount > 0 && activeCount === totalCount) {
+      setGameState(GAME_STATES.VICTORY);
+    }
+
     // Dynamic simulation telemetry updates
     gameState.coreTemp = -196 + Math.sin(gameState.elapsedTime * 1.4) * 2.5;
     gameState.power = Math.max(15, 100 - (gameState.elapsedTime * 0.35) % 35);
     gameState.barrierPhase = (Math.floor(gameState.elapsedTime / 6) % 3) + 1;
-    gameState.objective = `Align Sector ${String(gameState.level).padStart(2, '0')} cryo-mirrors`;
+    gameState.objective = `Activate solar receivers (${activeCount}/${totalCount})`;
   } else if (gameState.mode === GAME_STATES.MENU) {
     gameState.objective = 'Initialize cryo-optics simulation';
   }
@@ -178,6 +188,9 @@ function drawGrid() {
 
 function render() {
   renderEnvironment(ctx, gameState.environment, gameState.elapsedTime);
+  if (gameState.receivers.length > 0) {
+    renderReceivers(ctx, gameState.receivers, gameState.elapsedTime);
+  }
   if (gameState.beamSegments.length > 0 && gameState.emitter) {
     renderBeam(ctx, gameState.emitter, gameState.beamSegments, gameState.elapsedTime);
   }
@@ -265,6 +278,10 @@ function init() {
   gameState.environment = createEnvironment(GAME_CONFIG.width, GAME_CONFIG.height);
   gameState.reflector = createReflector(GAME_CONFIG.width / 2, GAME_CONFIG.height / 2);
   gameState.emitter = createSolarEmitter(160, 34, 0.72, 0.52);
+  gameState.receivers = [
+    createReceiver(GAME_CONFIG.width - 140, 150),
+    createReceiver(GAME_CONFIG.width - 160, GAME_CONFIG.height - 130),
+  ];
   gameState.beamSegments = traceBeam(gameState.emitter, gameState.reflector, {
     minX: 34,
     maxX: GAME_CONFIG.width - 34,
