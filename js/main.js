@@ -4,6 +4,7 @@ import { createReflector, updateReflector, renderReflector } from './reflector.j
 import { createFrostValve, initFrostValveInput, updateFrostValve, renderFrostValve } from './frostValve.js';
 import { createSolarEmitter, traceBeam, renderBeam } from './beam.js';
 import { createReceiver, updateReceivers, renderReceivers } from './receiver.js';
+import { createBarriers, getActiveBarrierPhase, renderBarriers, PHASE_STYLES } from './barrier.js';
 import { updateTelemetry } from './telemetry.js';
 import { toggleSound, playClick, playStart } from './audio.js';
 import { GAME_STATES, STATE_LABELS } from './state.js';
@@ -47,7 +48,8 @@ const gameState = {
   power: 100,
   coreTemp: -196,
   totalEnergy: 0,
-  barrierPhase: 1,
+  barrierPhase: 'RED',
+  barriers: [],
   objective: 'Initialize cryo-optics simulation',
   transitionTimer: null,
   keys: new Set(),
@@ -132,7 +134,8 @@ function updateHud() {
     coreTempValueEl.textContent = `${Math.round(gameState.coreTemp)}°C`;
   }
   if (barrierPhaseValueEl) {
-    barrierPhaseValueEl.textContent = `PHASE ${gameState.barrierPhase}`;
+    barrierPhaseValueEl.textContent = gameState.barrierPhase;
+    barrierPhaseValueEl.style.color = PHASE_STYLES[gameState.barrierPhase]?.color || '#e2e8f0';
   }
   if (objectiveValueEl) {
     objectiveValueEl.textContent = `OBJ: ${gameState.objective}`;
@@ -161,6 +164,7 @@ function update(dt) {
     }
 
     const { isThermalBreach, isPowerDepleted } = updateTelemetry(gameState, dt);
+    gameState.barrierPhase = getActiveBarrierPhase(gameState.elapsedTime);
     if (isThermalBreach || isPowerDepleted) {
       setGameState(GAME_STATES.GAME_OVER);
       return;
@@ -195,6 +199,9 @@ function drawGrid() {
 
 function render() {
   renderEnvironment(ctx, gameState.environment, gameState.elapsedTime);
+  if (gameState.barriers.length > 0) {
+    renderBarriers(ctx, gameState.barriers, gameState.barrierPhase, gameState.elapsedTime);
+  }
   if (gameState.receivers.length > 0) {
     renderReceivers(ctx, gameState.receivers, gameState.elapsedTime);
   }
@@ -286,6 +293,7 @@ function init() {
   initInput();
   initMenu();
   gameState.environment = createEnvironment(GAME_CONFIG.width, GAME_CONFIG.height);
+  gameState.barriers = createBarriers(GAME_CONFIG.width, GAME_CONFIG.height);
   gameState.reflector = createReflector(GAME_CONFIG.width / 2, GAME_CONFIG.height / 2);
   gameState.frostValve = createFrostValve();
   initFrostValveInput(gameState.frostValve);
